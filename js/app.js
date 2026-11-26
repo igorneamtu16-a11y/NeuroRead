@@ -1,13 +1,15 @@
 /**
- * NeuroRead Main Application Controller
+ * NeuroRead Main Application Controller (Grade 12 R&D & MoldSEF Grade 10 Spec)
  * Coordinates the Bionic Typography Engine, Web Speech Audio,
- * Grounded Cognitive Chunker, Concept Graph, and UI state.
+ * Grounded Cognitive Chunker (Vector Cosine), Dynamic Concept Graph,
+ * and Real-Time Adaptive Gaze Sensing Engine.
  */
 
 import { BionicEngine } from './bionic-engine.js';
 import { AudioController } from './audio-controller.js';
 import { CognitiveChunker } from './cognitive-chunker.js';
 import { ConceptGraph } from './concept-graph.js';
+import { GazeTracker } from './gaze-tracker.js';
 import { SAMPLES } from './samples.js';
 
 class NeuroReadApp {
@@ -19,10 +21,12 @@ class NeuroReadApp {
     this.currentDocumentTitle = SAMPLES.biology.title;
     this.rulerActive = false;
     this.rulerHeight = 65;
+    this.currentLetterSpacingEm = 0.04;
 
     this.initDOM();
     this.initAudio();
     this.initGraph();
+    this.initGazeTracker();
     this.initEventListeners();
     this.loadSample('biology');
   }
@@ -42,6 +46,11 @@ class NeuroReadApp {
     this.bionicStrengthInput = document.getElementById('bionic-strength-input');
     this.rulerToggle = document.getElementById('ruler-toggle');
     this.rulerHeightInput = document.getElementById('ruler-height-input');
+
+    // Gaze Sensing Controls
+    this.btnToggleGaze = document.getElementById('btn-toggle-gaze');
+    this.gazeHudStatus = document.getElementById('gaze-hud-status');
+    this.gazeDot = document.getElementById('gaze-reticle-dot');
 
     // Focus Ruler elements
     this.rulerOverlay = document.getElementById('focus-ruler-overlay');
@@ -90,14 +99,28 @@ class NeuroReadApp {
     });
   }
 
+  /**
+   * Populates voices and correctly marks selectedVoice without the "last-en-voice" bug
+   */
   populateVoiceSelect(voices) {
     if (!this.audioVoiceSelect) return;
     this.audioVoiceSelect.innerHTML = '';
+
+    const selectedName = (this.audio && this.audio.selectedVoice) ? this.audio.selectedVoice.name : null;
+
     voices.forEach((voice, index) => {
       const option = document.createElement('option');
       option.value = index;
       option.textContent = `${voice.name} (${voice.lang})`;
-      if (voice.lang.startsWith('en')) {
+
+      // Select active voice or default to first English voice
+      if (selectedName) {
+        if (voice.name === selectedName) option.selected = true;
+      } else if (voice.lang && voice.lang.startsWith('en')) {
+        if (!this.audioVoiceSelect.querySelector('option[selected]')) {
+          option.selected = true;
+        }
+      } else if (index === 0) {
         option.selected = true;
       }
       this.audioVoiceSelect.appendChild(option);
@@ -113,6 +136,53 @@ class NeuroReadApp {
         }
       });
     }
+  }
+
+  /**
+   * Initializes real webcam / simulated ocular gaze tracking (Project 14)
+   */
+  initGazeTracker() {
+    this.gazeTracker = new GazeTracker({
+      onFixationStall: (data) => {
+        // Automatic Adaptive Intervention: Expand letter spacing to relieve visual crowding
+        this.currentLetterSpacingEm = Math.min(0.09, this.currentLetterSpacingEm + 0.025);
+        document.documentElement.style.setProperty('--letter-spacing', `${this.currentLetterSpacingEm}em`);
+
+        // Automatically position Focus Ruler on the stalled gaze coordinate
+        if (this.rulerOverlay && !this.rulerActive) {
+          this.rulerActive = true;
+          this.rulerOverlay.classList.add('active');
+          if (this.rulerToggle) this.rulerToggle.checked = true;
+        }
+
+        this.updateRulerPosition(data.gazeY);
+
+        if (this.gazeHudStatus) {
+          this.gazeHudStatus.textContent = `⚡ Fixation Stall Detected (${data.dwellTime}ms) → Spacing Relaxed (+0.025em)`;
+          this.gazeHudStatus.style.color = '#C05621';
+          setTimeout(() => {
+            if (this.gazeHudStatus) {
+              this.gazeHudStatus.textContent = `👁 Gaze Active (${data.totalStalls} Stalls Adapted)`;
+              this.gazeHudStatus.style.color = '#2563EB';
+            }
+          }, 3200);
+        }
+      },
+
+      onRegression: (data) => {
+        if (this.gazeHudStatus) {
+          this.gazeHudStatus.textContent = `↩ Line Regression (${data.regressionCount}) → Tracking Guided`;
+        }
+      },
+
+      onTelemetryUpdate: (telemetry) => {
+        if (this.gazeDot && telemetry.isTracking) {
+          this.gazeDot.style.top = `${telemetry.gazeY}px`;
+          this.gazeDot.style.left = `${telemetry.gazeX}px`;
+          this.gazeDot.classList.add('active');
+        }
+      }
+    });
   }
 
   loadSample(key) {
@@ -134,10 +204,10 @@ class NeuroReadApp {
     const formattedHTML = this.bionicEngine.processTextToSpans(this.currentRawText);
     this.sourceTextContainer.innerHTML = formattedHTML;
 
-    // 2. Process cognitive chunks and grounding matrix
+    // 2. Process cognitive chunks, dynamic terms, and real TF-IDF co-occurrence links
     const processed = this.chunker.process(this.currentRawText);
 
-    // Update Metrics
+    // Update Real Mathematical Metrics (No Math.random())
     if (this.factPreservationBadge) {
       this.factPreservationBadge.textContent = `🛡️ ${processed.metrics.groundedRate}`;
     }
@@ -151,9 +221,9 @@ class NeuroReadApp {
     // 3. Render Chunk Cards
     this.renderChunks(processed.chunks);
 
-    // 4. Update Concept Graph
+    // 4. Update Dynamic Concept Graph with real co-occurrence links
     if (this.conceptGraph) {
-      this.conceptGraph.setData(processed.terms, processed.chunks);
+      this.conceptGraph.setData(processed.terms, processed.chunks, processed.links);
     }
 
     // 5. Attach bidirectional event listeners
@@ -164,7 +234,7 @@ class NeuroReadApp {
     this.chunksContainer.innerHTML = '';
 
     if (chunks.length === 0) {
-      this.chunksContainer.innerHTML = '<p class="text-muted">No chunks generated.</p>';
+      this.chunksContainer.innerHTML = '<p class="text-muted">No cognitive chunks generated.</p>';
       return;
     }
 
@@ -182,7 +252,7 @@ class NeuroReadApp {
       card.innerHTML = `
         <div class="chunk-header">
           <span class="chunk-badge">Cognitive Unit ${index + 1}</span>
-          <span class="chunk-score">✓ ${chunk.factPreservationScore}% Grounded</span>
+          <span class="chunk-score" title="TF-IDF Cosine: ${chunk.cosineSimilarity}">✓ ${chunk.factPreservationScore}% Vector Aligned</span>
         </div>
         <div class="chunk-insight">${chunk.insight}</div>
         <div class="chunk-evidence">"${chunk.evidence}"</div>
@@ -194,7 +264,6 @@ class NeuroReadApp {
   }
 
   attachBidirectionalLinkListeners() {
-    // Hover/Clicking on a Chunk Card highlights corresponding sentences on the left
     const cards = this.chunksContainer.querySelectorAll('.chunk-card');
     cards.forEach(card => {
       const sentenceIds = (card.dataset.sentenceIds || '').split(',').map(s => s.trim());
@@ -222,7 +291,6 @@ class NeuroReadApp {
       });
     });
 
-    // Clicking on a Sentence on the left highlights the related Chunk Card on the right
     const sentences = this.sourceTextContainer.querySelectorAll('.sentence-span');
     sentences.forEach(sentence => {
       const sentenceId = sentence.dataset.sentenceId;
@@ -230,7 +298,6 @@ class NeuroReadApp {
         sentences.forEach(s => s.classList.remove('active-grounded'));
         sentence.classList.add('active-grounded');
 
-        // Find chunk containing this sentence ID
         const targetCard = Array.from(this.chunksContainer.querySelectorAll('.chunk-card')).find(card => {
           const ids = (card.dataset.sentenceIds || '').split(',');
           return ids.includes(sentenceId);
@@ -258,11 +325,28 @@ class NeuroReadApp {
     });
   }
 
+  updateRulerPosition(mouseY) {
+    const halfH = this.rulerHeight / 2;
+    const topH = Math.max(0, mouseY - halfH);
+    const bottomTop = mouseY + halfH;
+    const winH = window.innerHeight;
+
+    if (this.rulerTop) this.rulerTop.style.height = `${topH}px`;
+    if (this.rulerBottom) {
+      this.rulerBottom.style.top = `${bottomTop}px`;
+      this.rulerBottom.style.height = `${Math.max(0, winH - bottomTop)}px`;
+    }
+    if (this.rulerWindow) {
+      this.rulerWindow.style.top = `${topH}px`;
+      this.rulerWindow.style.height = `${this.rulerHeight}px`;
+    }
+  }
+
   initEventListeners() {
     // Sample Picker
     const sampleButtons = document.querySelectorAll('.sample-btn');
     sampleButtons.forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', () => {
         sampleButtons.forEach(b => b.classList.remove('btn-primary'));
         btn.classList.add('btn-primary');
         const key = btn.dataset.sample;
@@ -327,22 +411,26 @@ class NeuroReadApp {
 
     window.addEventListener('mousemove', (e) => {
       if (!this.rulerActive) return;
-      const mouseY = e.clientY;
-      const halfH = this.rulerHeight / 2;
-      const topH = Math.max(0, mouseY - halfH);
-      const bottomTop = mouseY + halfH;
-      const winH = window.innerHeight;
-
-      if (this.rulerTop) this.rulerTop.style.height = `${topH}px`;
-      if (this.rulerBottom) {
-        this.rulerBottom.style.top = `${bottomTop}px`;
-        this.rulerBottom.style.height = `${Math.max(0, winH - bottomTop)}px`;
-      }
-      if (this.rulerWindow) {
-        this.rulerWindow.style.top = `${topH}px`;
-        this.rulerWindow.style.height = `${this.rulerHeight}px`;
-      }
+      this.updateRulerPosition(e.clientY);
     });
+
+    // Gaze Tracker Toggle
+    if (this.btnToggleGaze) {
+      this.btnToggleGaze.addEventListener('click', async () => {
+        if (this.gazeTracker.isTracking) {
+          this.gazeTracker.stopWebcam();
+          this.btnToggleGaze.innerHTML = '<span>👁</span> Gaze Sensor';
+          if (this.gazeHudStatus) this.gazeHudStatus.textContent = 'Gaze: Inactive';
+          if (this.gazeDot) this.gazeDot.classList.remove('active');
+        } else {
+          const success = await this.gazeTracker.startWebcam();
+          this.btnToggleGaze.innerHTML = '<span>⏹</span> Stop Gaze';
+          if (this.gazeHudStatus) {
+            this.gazeHudStatus.textContent = success ? '👁 Gaze Active (Webcam)' : '👁 Gaze Active (Simulated)';
+          }
+        }
+      });
+    }
 
     // Audio Play / Pause / Stop
     if (this.btnPlay) {
@@ -398,7 +486,7 @@ class NeuroReadApp {
       });
     });
 
-    // Custom Text Submission
+    // Custom Text Submission: Fully Dynamic (Chemistry, Law, Economics, etc.)
     const btnApplyCustom = document.getElementById('btn-apply-custom-text');
     const customTextarea = document.getElementById('custom-textarea');
     const customTitleInput = document.getElementById('custom-title-input');
@@ -410,7 +498,7 @@ class NeuroReadApp {
           this.currentRawText = text;
           this.currentDocumentTitle = customTitleInput.value.trim() || 'Custom Document';
           if (this.docTitleEl) this.docTitleEl.textContent = this.currentDocumentTitle;
-          if (this.docDomainEl) this.docDomainEl.textContent = 'User Input';
+          if (this.docDomainEl) this.docDomainEl.textContent = 'User Dynamic Input';
           this.renderWorkspace();
           this.customTextModal.classList.remove('open');
         }
@@ -434,6 +522,8 @@ class NeuroReadApp {
           this.bionicToggle.checked = !this.bionicToggle.checked;
           this.bionicToggle.dispatchEvent(new Event('change'));
         }
+      } else if (e.key === 'g' || e.key === 'G') {
+        if (this.btnToggleGaze) this.btnToggleGaze.click();
       } else if (e.key === 'Escape') {
         document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
         this.audio.stop(this.sourceTextContainer);
@@ -442,7 +532,15 @@ class NeuroReadApp {
   }
 }
 
-// Instantiate on DOM load
-window.addEventListener('DOMContentLoaded', () => {
-  window.app = new NeuroReadApp();
-});
+// Instantiate safely on DOM load or if already loaded
+function startApp() {
+  if (!window.app) {
+    window.app = new NeuroReadApp();
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startApp);
+} else {
+  startApp();
+}

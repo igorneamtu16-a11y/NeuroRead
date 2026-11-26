@@ -1,6 +1,7 @@
 /**
  * NeuroRead Interactive Concept Knowledge Graph
- * Visualizes relational concepts and structural hierarchy using canvas-based force layout.
+ * Visualizes dynamic co-occurrence semantics and structural hierarchy
+ * using an HTML5 Canvas force-directed graph physics engine.
  */
 
 export class ConceptGraph {
@@ -23,12 +24,15 @@ export class ConceptGraph {
     const rect = this.canvas.getBoundingClientRect();
     this.width = rect.width || 400;
     this.height = rect.height || 300;
-    this.canvas.width = this.width * window.devicePixelRatio;
-    this.canvas.height = this.height * window.devicePixelRatio;
-    this.ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    this.canvas.width = this.width * (window.devicePixelRatio || 1);
+    this.canvas.height = this.height * (window.devicePixelRatio || 1);
+    this.ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
   }
 
-  setData(terms, chunks) {
+  /**
+   * Sets dynamic terms and co-occurrence links from any document
+   */
+  setData(terms, chunks, realLinks = []) {
     this.resize();
     if (!terms || terms.length === 0) {
       this.nodes = [];
@@ -41,18 +45,18 @@ export class ConceptGraph {
     const centerY = this.height / 2;
     const radius = Math.min(centerX, centerY) * 0.65;
 
-    // Build nodes
+    // Build Term Nodes
     this.nodes = terms.map((t, i) => {
       const angle = (i / terms.length) * 2 * Math.PI;
       return {
         id: t.term,
         label: t.term,
-        definition: t.definition,
-        x: centerX + radius * Math.cos(angle) + (Math.random() - 0.5) * 20,
-        y: centerY + radius * Math.sin(angle) + (Math.random() - 0.5) * 20,
+        definition: t.definition || `Context term from document`,
+        x: centerX + radius * Math.cos(angle) + (Math.random() - 0.5) * 25,
+        y: centerY + radius * Math.sin(angle) + (Math.random() - 0.5) * 25,
         vx: 0,
         vy: 0,
-        radius: 28,
+        radius: 26,
         color: '#C05621'
       };
     });
@@ -61,21 +65,39 @@ export class ConceptGraph {
     const centerNode = {
       id: 'Core Concept',
       label: 'Main Theme',
-      definition: 'Primary subject matter of the active document',
+      definition: 'Central conceptual topic of the active text',
       x: centerX,
       y: centerY,
       vx: 0,
       vy: 0,
-      radius: 34,
+      radius: 32,
       color: '#2563EB'
     };
     this.nodes.push(centerNode);
 
-    // Build links from outer nodes to center node
-    this.links = this.nodes
-      .filter(n => n.id !== 'Core Concept')
-      .map(n => ({ source: centerNode, target: n }));
+    // Build links: Use real semantic co-occurrence links if available, plus center anchors
+    const termMap = new Map(this.nodes.map(n => [n.id, n]));
+    const computedLinks = [];
 
+    // 1. Center anchor links
+    this.nodes
+      .filter(n => n.id !== 'Core Concept')
+      .forEach(n => {
+        computedLinks.push({ source: centerNode, target: n, weight: 1 });
+      });
+
+    // 2. Add real inter-term co-occurrence links
+    if (realLinks && realLinks.length > 0) {
+      realLinks.forEach(rl => {
+        const srcNode = termMap.get(rl.sourceId);
+        const tgtNode = termMap.get(rl.targetId);
+        if (srcNode && tgtNode) {
+          computedLinks.push({ source: srcNode, target: tgtNode, weight: rl.weight || 2 });
+        }
+      });
+    }
+
+    this.links = computedLinks;
     this.startSimulation();
   }
 
@@ -87,7 +109,7 @@ export class ConceptGraph {
       this.updatePhysics();
       this.render();
       iterations++;
-      if (iterations < 120 || this.draggedNode) {
+      if (iterations < 160 || this.draggedNode) {
         this.animId = requestAnimationFrame(tick);
       }
     };
@@ -95,8 +117,8 @@ export class ConceptGraph {
   }
 
   updatePhysics() {
-    const k = 0.05; // spring constant
-    const repulse = 800; // repulsion constant
+    const k = 0.045; // Spring constant
+    const repulse = 750; // Repulsion constant
 
     // Repulsion between all nodes
     for (let i = 0; i < this.nodes.length; i++) {
@@ -121,13 +143,13 @@ export class ConceptGraph {
       const dx = link.target.x - link.source.x;
       const dy = link.target.y - link.source.y;
       const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-      const targetDist = 95;
+      const targetDist = 90;
       const force = (dist - targetDist) * k;
       const fx = (dx / dist) * force;
       const fy = (dy / dist) * force;
 
-      if (link.source !== this.draggedNode) { link.source.x += fx * 0.5; link.source.y += fy * 0.5; }
-      if (link.target !== this.draggedNode) { link.target.x -= fx * 0.5; link.target.y -= fy * 0.5; }
+      if (link.source !== this.draggedNode) { link.source.x += fx * 0.45; link.source.y += fy * 0.45; }
+      if (link.target !== this.draggedNode) { link.target.x -= fx * 0.45; link.target.y -= fy * 0.45; }
     });
 
     // Boundary constraints
@@ -144,9 +166,9 @@ export class ConceptGraph {
 
     if (this.nodes.length === 0) {
       ctx.fillStyle = '#8F8375';
-      ctx.font = '14px Lexend, sans-serif';
+      ctx.font = '14px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Select or load a passage to generate concept graph', this.width / 2, this.height / 2);
+      ctx.fillText('Concept graph ready for document processing', this.width / 2, this.height / 2);
       return;
     }
 
@@ -179,7 +201,7 @@ export class ConceptGraph {
 
       // Text label
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 11px Lexend, sans-serif';
+      ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       
@@ -195,16 +217,16 @@ export class ConceptGraph {
     // Hover tooltip
     if (this.hoveredNode && this.hoveredNode.definition) {
       ctx.save();
-      ctx.font = '12px Lexend, sans-serif';
+      ctx.font = '12px sans-serif';
       const text = this.hoveredNode.definition;
       const padding = 8;
       const metrics = ctx.measureText(text);
-      const boxW = Math.min(260, metrics.width + padding * 2);
+      const boxW = Math.min(270, metrics.width + padding * 2);
       const boxH = 46;
       const boxX = Math.max(10, Math.min(this.width - boxW - 10, this.hoveredNode.x - boxW / 2));
       const boxY = Math.max(10, this.hoveredNode.y - this.hoveredNode.radius - boxH - 8);
 
-      ctx.fillStyle = 'rgba(26, 22, 18, 0.9)';
+      ctx.fillStyle = 'rgba(26, 22, 18, 0.92)';
       ctx.beginPath();
       ctx.roundRect(boxX, boxY, boxW, boxH, 6);
       ctx.fill();
@@ -214,8 +236,8 @@ export class ConceptGraph {
       ctx.textBaseline = 'top';
       ctx.fillText(this.hoveredNode.label, boxX + padding, boxY + 6);
       ctx.fillStyle = '#D6C6A7';
-      ctx.font = '10px Lexend, sans-serif';
-      ctx.fillText(text.slice(0, 42) + '...', boxX + padding, boxY + 24);
+      ctx.font = '10px sans-serif';
+      ctx.fillText(text.slice(0, 44) + (text.length > 44 ? '...' : ''), boxX + padding, boxY + 24);
       ctx.restore();
     }
   }
@@ -233,7 +255,7 @@ export class ConceptGraph {
       return this.nodes.find(n => {
         const dx = n.x - pos.x;
         const dy = n.y - pos.y;
-        return Math.sqrt(dx * dx + dy * dy) <= n.radius + 5;
+        return Math.sqrt(dx * dx + dy * dy) <= n.radius + 6;
       });
     };
 

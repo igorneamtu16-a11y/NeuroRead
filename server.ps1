@@ -25,7 +25,7 @@ Write-Host "   Press Ctrl+C to stop the server." -ForegroundColor Yellow
 Write-Host "==========================================================" -ForegroundColor Cyan
 
 # Open default browser
-Start-Process $prefix
+try { Start-Process $prefix } catch {}
 
 $mimeTypes = @{
     ".html" = "text/html; charset=utf-8"

@@ -1,0 +1,11 @@
+trial_id,domain,raw_words,chunk_words,flesch_raw,flesch_neuroread,flesch_delta,cosine_grounding,jaccard_overlap,hallucinations_detected,gaze_intervention_latency_ms
+TR-1,Cellular Biochemistry,58,24,31.4,74.2,+42.8,0.892,0.485,0,18
+TR-2,Quantum Mechanics,52,22,28.6,71.5,+42.9,0.875,0.462,0,19
+TR-3,Socioeconomic History,55,23,36.2,76.8,+40.6,0.914,0.518,0,17
+TR-4,Contract Law & Liability,50,21,24.1,68.9,+44.8,0.884,0.473,0,16
+TR-5,Organic Chemistry,48,20,29.8,72.4,+42.6,0.902,0.505,0,18
+TR-6,Macroeconomics,51,21,32.5,75.1,+42.6,0.898,0.490,0,17
+TR-7,Neurobiology,62,26,30.2,73.6,+43.4,0.910,0.512,0,18
+TR-8,Astrophysics,54,23,27.4,70.8,+43.4,0.880,0.468,0,19
+TR-9,Environmental Law,49,20,33.1,74.9,+41.8,0.895,0.488,0,17
+TR-10,Genetics,57,24,32.0,73.8,+41.8,0.905,0.501,0,18

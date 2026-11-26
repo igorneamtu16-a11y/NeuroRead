@@ -1,72 +1,78 @@
 # NeuroRead: GitHub Publishing & Live Hosting Guide
 
 > **Project Directory**: `C:\Users\user\.gemini\antigravity\scratch\neuroread`  
-> **Deployment Target**: **GitHub Pages** (Free, HTTPS, Permanent Live URL for Infomatrix Jury)
+> **Target Competitions**: **Infomatrix International Contest & MoldSEF (Moldova Science & Engineering Fair)**  
+> **Deployment Target**: **GitHub Pages** (Free, HTTPS, Permanent Live URL for Evaluation Jury)
 
 ---
 
-## Method 1: The Quickest Browser Method (No Git Installation Needed)
+## 🌟 Overview
 
-Since NeuroRead is a pure, static web application with `index.html` in the root folder, you can publish it in 3 minutes directly through the GitHub website.
+NeuroRead is engineered with a **zero-dependency, browser-native ES6 architecture**. Because it requires no backend servers, database drivers, or node packages, it can be published in under 3 minutes directly to **GitHub Pages**, providing judges with a lightning-fast, interactive web experience on any laptop, tablet, or phone.
 
-### Step 1: Create a New GitHub Repository
-1. Go to [github.com](https://github.com/) and sign in.
-2. Click the **`+`** icon in the top-right corner and select **New repository**.
-3. Name your repository: **`neuroread`**.
-4. Set it to **Public** (required for free GitHub Pages).
-5. Check the box **"Add a README file"** (or leave unchecked).
+---
+
+## Method 1: The Fast Web Browser Upload (No Git Required)
+
+### Step 1: Create a GitHub Repository
+1. Log in to [github.com](https://github.com/).
+2. In the top-right corner, click **`+`** → **New repository**.
+3. Name the repository: **`neuroread`**.
+4. Set visibility to **Public** (required for free GitHub Pages hosting).
+5. Leave "Add a README file" unchecked (you will upload the project's comprehensive README).
 6. Click **Create repository**.
 
-### Step 2: Upload Project Files
-1. On your new repository page, click the **Add file** dropdown button and select **Upload files**.
-2. Open your local project folder in Windows File Explorer:  
+### Step 2: Upload Files
+1. On the newly created repository page, click **Add file** → **Upload files**.
+2. Open Windows File Explorer and navigate to:  
    👉 `C:\Users\user\.gemini\antigravity\scratch\neuroread`
-3. Select and drag all files and folders into the GitHub upload area:
+3. Drag and drop all files and folders into GitHub's upload box:
    * `index.html`
-   * `css/`
-   * `js/`
-   * `ai-transparency/`
-   * `docs/`
+   * `css/` (contains `styles.css`)
+   * `js/` (contains `app.js`, `gaze-tracker.js`, `nlp-engine.js`, `cognitive-chunker.js`, `bionic-engine.js`, `concept-graph.js`, `audio-controller.js`, `samples.js`)
+   * `ai-transparency/` (contains `AI_MANIFESTO.md`, `PROMPT_LOG.jsonl`, `EVALUATION_METRICS.json`)
+   * `benchmarks/` (contains `benchmark_results.csv`, `benchmark_summary.json`, `run_benchmarks.js`)
+   * `docs/` (contains MoldSEF Abstract RO/EN, Economic Benefit Model, Logbook, Visual Annex, Pitch scripts)
    * `README.md`
-4. Type a commit message: `feat: Initial NeuroRead competition release`.
-5. Click the green **Commit changes** button.
+   * `run.bat` & `server.ps1`
+4. In the commit message box, enter: `feat: Grade 10 MoldSEF & Infomatrix release of NeuroRead`.
+5. Click **Commit changes**.
 
 ---
 
-## Method 2: Enabling GitHub Pages (Making the Website Live!)
+## Method 2: Enabling GitHub Pages
 
-Once your files are on GitHub, turn on **GitHub Pages** to get your public `.github.io` link:
-
-1. Inside your repository on GitHub, click the **Settings** tab (the gear icon on the top right).
-2. On the left sidebar menu, scroll down to the **Code and automation** section and click **Pages**.
+Once files are committed:
+1. In your GitHub repository, click the **Settings** tab (gear icon at top).
+2. In the left-hand navigation menu, select **Pages** (under the "Code and automation" group).
 3. Under **Build and deployment**:
    * **Source**: Choose **Deploy from a branch**.
    * **Branch**: Select **`main`** (or `master`) from the dropdown.
    * **Folder**: Leave as **`/ (root)`**.
 4. Click **Save**.
-5. Wait about 60 to 90 seconds. Refresh the page.
-6. A green banner will appear at the top saying:  
+5. Wait 60–90 seconds, then refresh the page.
+6. A notification banner will appear displaying your live link:  
    `Your site is live at https://<your-username>.github.io/neuroread/`
 
 ---
 
-## Method 3: The Command-Line Method (If Git is Installed)
+## Method 3: Command-Line Git Push (For Developers)
 
-If you have Git installed on your computer:
+If Git is installed on your local workstation:
 
 ```bash
-# 1. Navigate to the project directory
+# 1. Open terminal in the NeuroRead root directory
 cd "C:\Users\user\.gemini\antigravity\scratch\neuroread"
 
-# 2. Initialize local repository
+# 2. Initialize git and switch to main branch
 git init
 git branch -M main
 
-# 3. Add all files and commit
+# 3. Stage and commit all project files
 git add .
-git commit -m "feat: complete NeuroRead project for Infomatrix Category 01"
+git commit -m "feat: complete Grade 10 NeuroRead package for MoldSEF & Infomatrix"
 
-# 4. Connect to your GitHub repository
+# 4. Link your remote GitHub repository
 git remote add origin https://github.com/<your-username>/neuroread.git
 
 # 5. Push to GitHub
@@ -75,10 +81,10 @@ git push -u origin main
 
 ---
 
-## 🎪 Infomatrix Competition Tip: Stand QR Code
+## 🎪 Competition Booth & Stand Tip: Interactive QR Code
 
-Once your website is live:
-1. Copy your live URL: `https://<your-username>.github.io/neuroread/`.
-2. Go to any free QR code generator (like [qr-code-generator.com](https://www.qr-code-generator.com/)).
-3. Generate a QR code pointing to your live link.
-4. Print this QR code on your competition poster, flyers, and table stand card so judges can scan and test NeuroRead immediately on their own phones and tablets!
+Once your GitHub Pages link is live:
+1. Copy your live web link: `https://<your-username>.github.io/neuroread/`.
+2. Generate a high-resolution QR code using any free generator (e.g., [qr-code-generator.com](https://www.qr-code-generator.com/)).
+3. Insert this QR code onto your **A0 Presentation Poster** and your **Table Standee Display**.
+4. **During the jury interview**: Invite judges to scan the QR code with their smartphones or tablets to test the Bionic saccadic fixation, karaoke speech sync, and dynamic text analysis live on their personal devices!
