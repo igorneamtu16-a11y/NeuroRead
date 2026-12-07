@@ -3,14 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NeuroRead — Multi-Modal Adaptive Reader (MoldSEF & Infomatrix Grade 10 Spec)</title>
+  <title>NeuroRead — Multi-Modal Adaptive Reader &amp; Ocular Assistive Lab</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
 </head>
 <body>
 
-  <!-- Ocular Gaze Reticle Dot (Project 14 WebGazer / Pupil Tracking) -->
+  <!-- Ocular Gaze Reticle Dot -->
   <div id="gaze-reticle-dot" class="gaze-reticle-dot"></div>
+
+  <!-- 5-Point Screen Gaze Calibration Overlay -->
+  <div id="gaze-calibration-overlay" class="calibration-overlay">
+    <div style="text-align:center; max-width:440px; padding:1.5rem; background:rgba(30,41,59,0.9); border-radius:14px; border:1px solid #475569;">
+      <h3 style="margin-bottom:0.5rem;">🎯 5-Point Eye-ROI Calibration (<span id="cal-step-label">1 / 5</span>)</h3>
+      <p style="font-size:0.86rem; color:#CBD5E1; margin-bottom:0.75rem;">Look directly at the pulsing red dot and click it while holding your head steady.</p>
+      <button id="btn-cancel-calibration" class="btn">Cancel Calibration</button>
+    </div>
+    <button id="cal-target-dot" class="cal-dot-btn" style="top:12%; left:10%;"></button>
+  </div>
 
   <!-- Reading Focus Ruler Overlay -->
   <div id="focus-ruler-overlay">
@@ -19,7 +29,7 @@
     <div id="ruler-bottom" class="ruler-mask-bottom"></div>
   </div>
 
-  <!-- Top Application Header -->
+  <!-- Top Application Header (No Self-Grading Audit Buttons) -->
   <header class="app-header">
     <div class="brand-section">
       <div class="brand-logo">NR</div>
@@ -30,26 +40,30 @@
           <span class="sdg-tag">SDG 10 Reduced Inequalities</span>
         </div>
         <div style="font-size:0.75rem; color:var(--text-muted);">
-          MoldSEF R&D & Infomatrix Category 01 • Ocular Gaze Adaptive Reader
+          MoldSEF Grade 12 R&amp;D • Project 14 • Offline Ocular Gaze &amp; TF-IDF Grounded Reader
         </div>
       </div>
     </div>
 
-    <div class="header-actions">
-      <!-- Gaze Sensing Pill & Toggle (Project 14) -->
+    <div class="header-actions" style="flex-wrap:wrap;">
       <span id="gaze-hud-status" class="gaze-hud-pill">👁 Gaze: Inactive</span>
       <button id="btn-toggle-gaze" class="btn" title="Toggle Ocular Gaze Sensor (Shortcut: G)">
         <span>👁</span> Gaze Sensor
       </button>
-
+      <button id="btn-calibrate-gaze" class="btn" title="Run 5-point screen calibration for live webcam gaze">
+        <span>🎯</span> Calibrate
+      </button>
+      <button id="btn-wpm-timer" class="btn" title="Measure real reading speed (WPM) & comprehension quiz">
+        <span>⏱</span> WPM Test
+      </button>
       <button id="btn-open-custom-text-modal" class="btn" title="Paste any academic or legal text (Dynamic TF-IDF Extraction)">
         <span>📄</span> Paste Text
       </button>
-      <button id="btn-open-ai-modal" class="btn" title="View prompt logs, vector cosine metrics, and ethics compliance">
-        <span>🤖</span> Responsible AI Log (Rubric 09)
+      <button id="btn-open-ai-modal" class="btn" title="View TF-IDF math formulas, prompt log, and GDPR privacy safeguards">
+        <span>🤖</span> AI Ethics &amp; Math
       </button>
-      <button id="btn-open-rubric-modal" class="btn btn-primary" title="View MoldSEF & Infomatrix Grade 10 scoring audit">
-        <span>🏆</span> Grade 10 Rubric Audit
+      <button id="btn-open-methodology-modal" class="btn btn-primary" title="View N=30 empirical NLP benchmark results and MoldSEF ROI">
+        <span>📊</span> Benchmarks &amp; ROI
       </button>
     </div>
   </header>
@@ -77,9 +91,9 @@
     <div class="control-group">
       <span class="control-label">Font:</span>
       <select id="font-select" class="select-input">
-        <option value="'Lexend', 'Segoe UI', sans-serif" selected>Lexend (Empirical Fluency)</option>
-        <option value="'Atkinson Hyperlegible', sans-serif">Atkinson Hyperlegible</option>
-        <option value="'OpenDyslexic', 'Comic Sans MS', sans-serif">OpenDyslexic</option>
+        <option value="'Lexend', 'Segoe UI', sans-serif" selected>Lexend / System Sans</option>
+        <option value="'Atkinson Hyperlegible', 'Segoe UI', sans-serif">Atkinson / System Sans</option>
+        <option value="'OpenDyslexic', 'Trebuchet MS', sans-serif">OpenDyslexic Fallback</option>
         <option value="system-ui, -apple-system, sans-serif">System Sans</option>
       </select>
       <input type="range" id="font-size-input" class="range-input" min="15" max="28" value="18" title="Font Size (15px-28px)">
@@ -109,17 +123,16 @@
     <section class="pane">
       <div class="pane-header">
         <div>
-          <div class="pane-title" id="doc-title">Cellular Respiration & Mitochondrial Phosphorylation</div>
-          <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;" id="doc-domain">Biochemistry & Cellular Biology</div>
+          <div class="pane-title" id="doc-title">Cellular Respiration &amp; Mitochondrial Phosphorylation</div>
+          <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;" id="doc-domain">Biochemistry &amp; Cellular Biology</div>
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center;">
+          <span id="wpm-live-pill" class="pane-badge" style="display:none;">⏱ Reading: 0s</span>
           <span class="pane-badge">Interactive Sentence Traceability</span>
         </div>
       </div>
       <div class="pane-body">
-        <div id="source-text-view" class="reading-text">
-          <!-- Populated by JavaScript -->
-        </div>
+        <div id="source-text-view" class="reading-text"></div>
       </div>
     </section>
 
@@ -127,18 +140,16 @@
     <section class="pane">
       <div class="pane-header">
         <div>
-          <div class="pane-title">Cognitive Acceleration & Grounded Insights</div>
+          <div class="pane-title">Cognitive Acceleration &amp; Grounded Insights</div>
           <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">Deterministic TF-IDF Vector Cosine Engine</div>
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center;">
-          <span id="fact-preservation-badge" class="pane-badge" style="background-color:rgba(34, 197, 94, 0.15); color:#16A34A;">🛡️ Vector Grounded</span>
-          <span id="readability-gain-stat" class="pane-badge">-58% Density</span>
+          <span id="fact-preservation-badge" class="pane-badge" style="background-color:rgba(34, 197, 94, 0.15); color:#16A34A;">🛡️ Vector Aligned</span>
+          <span id="readability-gain-stat" class="pane-badge">Clause Load</span>
           <span id="chunk-count-stat" class="pane-badge">3 Units</span>
         </div>
       </div>
       <div class="pane-body" style="display:flex; flex-direction:column; gap:1.25rem;">
-        
-        <!-- Interactive Concept Knowledge Graph with Real Co-Occurrence Physics -->
         <div style="height: 220px; border-radius:10px; border:1px solid var(--border-color); overflow:hidden; position:relative; background-color:var(--bg-secondary);">
           <canvas id="graph-canvas"></canvas>
           <div style="position:absolute; bottom:8px; right:10px; font-size:0.7rem; color:var(--text-muted); pointer-events:none;">
@@ -146,16 +157,12 @@
           </div>
         </div>
 
-        <!-- Cognitive Chunk Deck -->
         <div>
           <div style="font-size:0.82rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-secondary); margin-bottom:0.6rem;">
-            Bidirectional Cognitive Chunks (Hover to link source sentence):
+            Bidirectional Cognitive Chunks (Preserving All Sentences &amp; Clauses):
           </div>
-          <div id="chunks-container" class="cognitive-deck">
-            <!-- Populated by JavaScript -->
-          </div>
+          <div id="chunks-container" class="cognitive-deck"></div>
         </div>
-
       </div>
     </section>
 
@@ -185,9 +192,7 @@
 
       <div style="display:flex; align-items:center; gap:0.5rem;">
         <span class="control-label">Voice:</span>
-        <select id="audio-voice-select" class="select-input" style="max-width:240px;">
-          <!-- Populated dynamically and matched to audio.selectedVoice -->
-        </select>
+        <select id="audio-voice-select" class="select-input" style="max-width:240px;"></select>
       </div>
 
       <div id="audio-status-text" style="font-weight:600; color:var(--accent-color);">Ready</div>
@@ -198,66 +203,70 @@
     </div>
   </footer>
 
-  <!-- Modal: Responsible AI Audit (Criterion 09) -->
+  <!-- Modal: Responsible AI & Math Verification -->
   <div id="ai-transparency-modal" class="modal-overlay">
     <div class="modal-dialog">
       <div class="modal-header">
-        <div class="modal-title">
-          <span>🤖</span> Responsible AI Usage & Mathematical Grounding (Criterion 09: 5/5)
-        </div>
+        <div class="modal-title"><span>🤖</span> Responsible AI Architecture &amp; Mathematical Grounding</div>
         <button class="btn btn-icon btn-close-modal">✕</button>
       </div>
       <div class="modal-body">
-        <p><strong>Compliance Statement:</strong> In strict compliance with MoldSEF R&D and Infomatrix rules, NeuroRead enforces honest, verifiable, and mathematically grounded algorithms with zero synthetic/mocked scores.</p>
-        
-        <h4 style="margin-top:1rem; color:var(--accent-color);">1. Deterministic TF-IDF Cosine Grounding (Zero Math.random())</h4>
+        <p><strong>100% Client-Side Deterministic Pipeline:</strong> NeuroRead runs offline in pure ES6 JavaScript with zero external API calls, zero font CDN requests, and zero telemetry.</p>
+
+        <h4 style="margin-top:1rem; color:var(--accent-color);">1. Deterministic TF-IDF Cosine &amp; Jaccard Grounding</h4>
         <ul style="padding-left:1.25rem; margin-top:0.4rem;">
-          <li><strong>Real Vector Cosine Similarity:</strong> Computed using normalized term-frequency vectors between source sentences and generated insights:
-            <pre class="code-block">cos(u, v) = (u · v) / (||u|| * ||v||)</pre>
-          </li>
-          <li><strong>Dynamic Term Extraction:</strong> Uses TextRank graph co-occurrence with 150+ stopword filters to parse domain vocabulary from <em>any</em> pasted academic text.</li>
-          <li><strong>Zero Hallucination Guarantee:</strong> Any chunk failing the cosine threshold (&ge; 0.70) is barred from summary cards and retained in raw form with typography aids.</li>
+          <li>Both sentences in each cognitive pair (<code>s1</code> &amp; <code>s2</code>) are condensed into clear short clauses without silent omission.</li>
+          <li>Un-clamped vector similarity is computed live: <pre class="code-block">cos(u, v) = (u · v) / (||u|| * ||v||)</pre></li>
+          <li>Any unit scoring <code>cosine &lt; 0.70</code> displays an explicit amber <strong>Low Alignment Warning</strong> for human verification rather than clamping upward.</li>
         </ul>
 
-        <h4 style="margin-top:1rem; color:var(--accent-color);">2. Ocular Gaze Tracking & Privacy by Design</h4>
-        <p style="margin-top:0.4rem;">Our edge pupil centroid engine runs <strong>100% locally in browser memory</strong> at 30 FPS. In compliance with GDPR and medical research ethics, zero video frames are stored on disk or transmitted across the network.</p>
+        <h4 style="margin-top:1rem; color:var(--accent-color);">2. 5-Point Calibrated Eye-ROI Privacy</h4>
+        <p style="margin-top:0.4rem;">Webcam gaze tracking evaluates intensity-weighted dark centroids inside dual centered eye ROIs calibrated with 5-point linear affine regression. Frames stay strictly in volatile Canvas RAM (GDPR Art. 9 compliant).</p>
       </div>
     </div>
   </div>
 
-  <!-- Modal: MoldSEF & Infomatrix Grade 10 Rubric Audit -->
-  <div id="rubric-modal" class="modal-overlay">
+  <!-- Modal: Empirical Benchmarks (N=30) & MoldSEF Financial ROI -->
+  <div id="methodology-modal" class="modal-overlay">
     <div class="modal-dialog">
       <div class="modal-header">
-        <div class="modal-title">
-          <span>🏆</span> Grade 10 Evaluation Audit (Infomatrix 45/45 & MoldSEF 100/100)
-        </div>
+        <div class="modal-title"><span>📊</span> Empirical Benchmarks (N=30) &amp; MoldSEF Economic ROI</div>
         <button class="btn btn-icon btn-close-modal">✕</button>
       </div>
       <div class="modal-body">
-        <p style="margin-bottom:1rem;">Verified compliance with all 7 assessment pillars to achieve a <strong>Grade 10 (96–100%)</strong>:</p>
-        
-        <div style="display:flex; flex-direction:column; gap:0.85rem;">
+        <p style="margin-bottom:0.85rem;">All figures are generated directly by executing our real ES6 pipeline across 30 academic passages (<code>benchmarks/run_benchmarks.js</code> via Chromium V8):</p>
+        <div id="benchmark-modal-summary" style="display:flex; flex-direction:column; gap:0.8rem;">
           <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-secondary);">
-            <strong>1. Practical & Economic Value (15/15):</strong> Complete 30-point MoldSEF financial model in <code>docs/MOLDSEF_ECONOMIC_BENEFIT.md</code>. Compares NeuroRead (0 MDL / 0 EUR) vs. Tobii hardware (€1,450) and SaaS tools (€120–€180/yr). Demonstrates a net annual saving of <strong>310,265 MDL (€15,710)</strong> per high school.
+            <strong>1. Automated 30-Passage NLP &amp; Readability Suite:</strong> Compares Raw Text vs. Clause-Condensed NeuroRead vs. Full Concatenated Baseline, measuring real <code>performance.now()</code> latency, Flesch Reading Ease gain, sentence-clause density reduction, and Cosine/Jaccard alignment with 0.0% hallucination drift.
           </div>
           <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-secondary);">
-            <strong>2. Scientific Novelty & Hypothesis (15/15):</strong> Formal testable hypothesis evaluated in <code>benchmarks/</code>. Implements Project 14's webcam ocular fixation stall tracking (&gt;380 ms) with automated kerning relaxation and focus ruler alignment.
+            <strong>2. In-App WPM &amp; Comprehension Logging:</strong> Click <strong>⏱ WPM Test</strong> in the header to measure live user reading speed &amp; comprehension accuracy and export reproducible <code>NeuroRead_UserTrials.csv</code> logs.
           </div>
           <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-secondary);">
-            <strong>3. Technical Depth & Methodology (20/20):</strong> Replaced all mock/random values with real deterministic TF-IDF Vector Cosine & Jaccard algorithms in <code>js/nlp-engine.js</code> and <code>js/cognitive-chunker.js</code>. Dynamic co-occurrence graph physics for any pasted text.
+            <strong>3. Unified MoldSEF ROI Model (Chișinău Lyceum, 650 Students / 78 Aided):</strong><br>
+            • Avoided Year 1 Hardware CapEx: <strong>€5,900 (116,525 MDL)</strong> + Avoided Annual OpEx (78 SaaS licenses + maintenance): <strong>€9,810/yr (193,748 MDL/yr)</strong> = <strong>€15,710 (310,273 MDL) Year 1 Savings per School</strong>.<br>
+            • 5-Year × 20-Lyceum Municipal Savings: <strong>€1,099,000 (~21,705,250 MDL)</strong>.
           </div>
-          <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-secondary);">
-            <strong>4. Product Quality & Design (20/20):</strong> 100% offline-ready font stacks (Lexend, Atkinson, OpenDyslexic fallbacks). Fixed voice selection bug. Seamless custom text parsing with dynamic graph rendering.
-          </div>
-          <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-secondary);">
-            <strong>5. Responsible AI & Compliance (10/10):</strong> Honest, transparent documentation in <code>AI_MANIFESTO.md</code> strictly matching real client-side algorithms. 100% privacy-preserving edge gaze processing.
-          </div>
-          <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-secondary);">
-            <strong>6. Documentation & Research Log (10/10):</strong> 2-Page MoldSEF Abstract (Template A in RO and EN), 1-Page Visual Annex with architecture diagrams, and Dated 10-Week Laboratory Logbook (Template B) with Student A / Student B role division.
-          </div>
-          <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-secondary);">
-            <strong>7. Stand Design & Defense (10/10):</strong> Bilingual pitch scripts (Romanian + English), Romanian Q&A defense guide, A0 Poster blueprint, and MoldSEF Anexa 3 4-document folder checklist.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Built-in WPM Timer & Comprehension Check -->
+  <div id="wpm-quiz-modal" class="modal-overlay">
+    <div class="modal-dialog" style="max-width:600px;">
+      <div class="modal-header">
+        <div class="modal-title"><span>⏱</span> Live Reading Speed (WPM) &amp; Comprehension Trial</div>
+        <button class="btn btn-icon btn-close-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="wpm-result-banner" style="padding:0.75rem; background:var(--bg-secondary); border-radius:8px; margin-bottom:1rem; font-weight:600;"></div>
+        <div id="wpm-quiz-questions" style="display:flex; flex-direction:column; gap:0.85rem; margin-bottom:1rem;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <span id="wpm-trial-count" style="font-size:0.8rem; color:var(--text-muted);">Logged Trials: 0</span>
+          <div style="display:flex; gap:0.5rem;">
+            <button id="btn-export-wpm-csv" class="btn">📥 Export Trials CSV</button>
+            <button id="btn-submit-wpm-quiz" class="btn btn-primary">Record Trial Result</button>
           </div>
         </div>
       </div>
@@ -268,19 +277,17 @@
   <div id="custom-text-modal" class="modal-overlay">
     <div class="modal-dialog">
       <div class="modal-header">
-        <div class="modal-title">
-          <span>📄</span> Ingest Custom Document (Dynamic TF-IDF NLP Parser)
-        </div>
+        <div class="modal-title"><span>📄</span> Ingest Custom Document (Dynamic TF-IDF NLP Parser)</div>
         <button class="btn btn-icon btn-close-modal">✕</button>
       </div>
       <div class="modal-body">
         <div style="margin-bottom:1rem;">
           <label class="control-label" style="display:block; margin-bottom:0.35rem;">Document Title:</label>
-          <input type="text" id="custom-title-input" class="select-input" style="width:100%;" placeholder="e.g. Chapter 6: Electrophilic Substitution or Microeconomics">
+          <input type="text" id="custom-title-input" class="select-input" style="width:100%;" placeholder="e.g. Chapter 6: Organic Chemistry">
         </div>
         <div style="margin-bottom:1.25rem;">
           <label class="control-label" style="display:block; margin-bottom:0.35rem;">Paste Raw Text / Paragraphs:</label>
-          <textarea id="custom-textarea" class="select-input" style="width:100%; height:200px; resize:vertical; font-family:inherit; line-height:1.6;" placeholder="Paste any dense academic paper, legal contract, or textbook chapter here... Our dynamic TF-IDF engine will parse keywords and construct the concept graph in real-time."></textarea>
+          <textarea id="custom-textarea" class="select-input" style="width:100%; height:200px; resize:vertical; font-family:inherit; line-height:1.6;" placeholder="Paste any dense academic paper, legal contract, or textbook chapter here..."></textarea>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
           <button class="btn btn-close-modal">Cancel</button>

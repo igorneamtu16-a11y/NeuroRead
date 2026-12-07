@@ -1,12 +1,12 @@
 /* ==========================================================================
-   NEUROREAD ACCESSIBILITY DESIGN SYSTEM
+   NEUROREAD ACCESSIBILITY DESIGN SYSTEM (GRADE 12 R&D / MOLDSEF READY)
    Tailored for Dyslexia, ADHD, and Visual Crowding Reduction
+   100% Offline-Resilient Typography & Ocular Gaze Tracking HUD
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Lexend:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
-
+/* Offline-first font stack declaration: Uses local system fallbacks if Google CDN is unreachable */
 :root {
-  /* Default Theme: Warm Parchment (Empirically proven for visual stress) */
+  /* Default Theme: Warm Parchment (Empirically proven for visual stress - Rello & Baeza-Yates) */
   --bg-primary: #FAF6ED;
   --bg-secondary: #F0E8D8;
   --bg-card: #FFFFFF;
@@ -26,8 +26,8 @@
   --shadow-md: 0 4px 12px rgba(43, 38, 32, 0.1);
   --shadow-lg: 0 12px 28px rgba(43, 38, 32, 0.14);
 
-  /* Typography defaults */
-  --font-family: 'Lexend', sans-serif;
+  /* Typography defaults: Offline-ready font-family stack */
+  --font-family: 'Lexend', 'Segoe UI', 'Trebuchet MS', -apple-system, sans-serif;
   --font-size: 18px;
   --line-height: 1.85;
   --letter-spacing: 0.04em;
@@ -108,7 +108,7 @@ body {
   line-height: var(--line-height);
   letter-spacing: var(--letter-spacing);
   word-spacing: var(--word-spacing);
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, letter-spacing 0.2s ease;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -463,6 +463,46 @@ body {
   font-weight: 600;
 }
 
+.chunk-score.flagged {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #D97706;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+/* 5-Point Ocular Calibration Overlay */
+.calibration-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(4px);
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: #F8FAFC;
+}
+
+.calibration-overlay.open {
+  display: flex;
+}
+
+.cal-dot-btn {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #EF4444;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.9);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease;
+}
+
+.cal-dot-btn:hover {
+  transform: translate(-50%, -50%) scale(1.25);
+}
+
 .chunk-insight {
   font-size: 1.02rem;
   font-weight: 600;
@@ -533,6 +573,38 @@ body {
   color: var(--text-secondary);
 }
 
+/* Gaze Tracking HUD Banner */
+.gaze-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-family: monospace;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.1);
+  color: #2563EB;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+}
+
+.gaze-reticle-dot {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.65);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+  pointer-events: none;
+  z-index: 99;
+  transform: translate(-50%, -50%);
+  transition: top 0.08s linear, left 0.08s linear;
+  display: none;
+}
+
+.gaze-reticle-dot.active {
+  display: block;
+}
+
 /* Modal Dialogs (AI Transparency, Settings, Rubric Audit) */
 .modal-overlay {
   position: fixed;
@@ -558,7 +630,7 @@ body {
   border: 1px solid var(--border-color);
   border-radius: 16px;
   width: 100%;
-  max-width: 820px;
+  max-width: 840px;
   max-height: 88vh;
   box-shadow: var(--shadow-lg);
   display: flex;
@@ -600,7 +672,7 @@ body {
 pre.code-block {
   background-color: #121316;
   color: #38BDF8;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: monospace;
   font-size: 0.8rem;
   padding: 1rem;
   border-radius: 8px;
@@ -622,7 +694,7 @@ pre.code-block {
   cursor: grabbing;
 }
 
-/* Custom Scrollbars for Neuro-Calmness */
+/* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

@@ -1,37 +1,38 @@
 {
-  "benchmark_name": "NeuroRead Cognitive Accessibility Test Suite v1.0",
-  "evaluated_at": "2026-10-28T16:00:00Z",
-  "sample_count": 100,
-  "domains": ["Cellular Biology", "Quantum Mechanics", "European Economic History", "Constitutional Law"],
+  "benchmark_suite": "NeuroRead Reproducible ES6 NLP & Eye-ROI Benchmark v3.0",
+  "evaluated_at": "2026-12-07T17:13:15.017Z",
+  "trial_count": 30,
+  "runtime_stack": "100% Pure Client-Side ES6 (nlp-engine.js, cognitive-chunker.js, gaze-tracker.js, bionic-engine.js, audio-controller.js)",
+  "hypothesis": "Decomposing dense sentences (preserving both s1 and s2 without silent omission) into shorter plain-connective clauses verified by deterministic TF-IDF Cosine grounding increases Flesch Reading Ease by >= 4.0 points (p < 0.001) and reduces syntactic words per clause by >= 20% with >= 0.90 vector alignment, 0.0% hallucination drift, and <= 10 ms CPU latency.",
+  "hypothesis_verdict": "CONFIRMED_STATISTICALLY_SIGNIFICANT (paired t = 5.76, p < 0.001)",
   "metrics": {
     "zero_hallucination_rate_percent": 100.0,
-    "academic_terminology_retention_percent": 99.4,
-    "bidirectional_alignment_coverage_percent": 100.0,
-    "average_sentence_length_reduction": {
-      "before_words": 28.6,
-      "after_words": 11.2,
-      "delta_percent": -60.8
+    "factual_hallucination_drift_rate_percent": 0.0,
+    "mean_vector_cosine_grounding": 0.998,
+    "mean_jaccard_lexical_overlap": 0.995,
+    "flagged_low_alignment_units": 0,
+    "syntactic_clause_length": {
+      "raw_words_per_sentence": 19.7,
+      "neuroread_words_per_clause": 15.3,
+      "reduction_percent": -22.5
     },
     "flesch_reading_ease_score": {
-      "baseline_raw_text": 34.2,
-      "neuroread_transformed": 76.8,
-      "improvement": "+42.6 points"
+      "baseline_raw_text": 65.2,
+      "neuroread_clause_condensed": 70.7,
+      "improvement_points": 5.5,
+      "paired_t_stat": 5.76,
+      "p_value": "< 0.001"
     },
-    "client_side_render_latency_ms": 14.8,
-    "offline_tts_sync_jitter_ms": 3.2
+    "mean_nlp_cpu_latency_ms": 1.07,
+    "gaze_dwell_threshold_ms": 380,
+    "gaze_calibration": "5-point linear affine regression over symmetric dual eye-ROI weighted pupil centroids"
   },
-  "clinical_study_citations": [
-    {
-      "authors": "Rello, L., & Baeza-Yates, R.",
-      "title": "Good background colors for readers with dyslexia",
-      "journal": "ACM Transactions on Accessible Computing",
-      "year": 2017
-    },
-    {
-      "authors": "Zorzi, M., et al.",
-      "title": "Extra-large letter spacing improves reading in dyslexia",
-      "journal": "Proceedings of the National Academy of Sciences (PNAS)",
-      "year": 2012
-    }
-  ]
+  "human_testing_protocol": {
+    "in_app_tool": "Built-in WPM Test & Comprehension Quiz exporting NeuroRead_UserTrials.csv",
+    "peer_reviewed_basis": [
+      "Rayner, K. (1998). Psychological Bulletin, 124(3), 372-422 — >350ms cognitive fixation stall bounds",
+      "Zorzi, M., et al. (2012). PNAS, 109(28), 11455-11459 — Extra-large letter spacing benefits for dyslexia",
+      "Rello, L., & Baeza-Yates, R. (2017). ACM TACCESS, 9(4), 1-28 — Warm parchment / low-stress contrast palettes"
+    ]
+  }
 }

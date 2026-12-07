@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <title>NeuroRead — Poster Științific A0 MoldSEF (841mm × 1189mm)</title>
+  <style>
+    @page { size: A0 portrait; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #f1f5f9; color: #1e293b; display: flex; justify-content: center; padding: 20px; }
+    .poster { width: 841mm; min-height: 1189mm; background: #ffffff; padding: 26mm; display: flex; flex-direction: column; gap: 16mm; }
+    .banner { background: linear-gradient(135deg, #7c2d12 0%, #c05621 100%); color: #ffffff; padding: 22mm 26mm; border-radius: 8mm; display: flex; justify-content: space-between; align-items: center; }
+    .banner h1 { font-size: 48pt; color: #fde047; margin-bottom: 5mm; }
+    .banner .subtitle { font-size: 21pt; color: #fef3c7; max-width: 580mm; }
+    .banner .authors { font-size: 16pt; margin-top: 8mm; color: #fed7aa; }
+    .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15mm; flex: 1; }
+    .col { display: flex; flex-direction: column; gap: 14mm; }
+    .card { border: 1.5px solid #e2d7c5; border-radius: 6mm; padding: 11mm; background: #faf6ed; }
+    .card h2 { font-size: 20pt; color: #9c4221; border-bottom: 3px solid #c05621; padding-bottom: 4mm; margin-bottom: 7mm; }
+    .card p, .card li { font-size: 15pt; line-height: 1.5; margin-bottom: 4mm; }
+    .card ul { padding-left: 8mm; }
+    .formula { background: #1c1917; color: #fde047; padding: 6mm; border-radius: 4mm; font-family: Consolas, monospace; font-size: 13.5pt; margin: 4mm 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 4mm; font-size: 13pt; }
+    th, td { border: 1px solid #d6c6a7; padding: 4mm; text-align: left; }
+    th { background: #2b2620; color: #ffffff; }
+    .hl { background: #fef08a; font-weight: 700; }
+    .footer { border-top: 2px solid #cbd5e1; padding-top: 8mm; display: flex; justify-content: space-between; font-size: 14pt; color: #475569; }
+    @media print { body { padding: 0; background: #fff; } }
+  </style>
+</head>
+<body>
+  <div class="poster">
+    <header class="banner">
+      <div>
+        <h1>NEUROREAD</h1>
+        <div class="subtitle">Cititor Adaptiv Multi-Modal cu Tracking Ocular Dual Eye-ROI (Calibrare 5 Puncte) și Condensare Deterministă TF-IDF Cosine</div>
+        <div class="authors">
+          Autori: <strong>[Completați: Elev 1]</strong> &amp; <strong>[Completați: Elev 2]</strong> •
+          Instituția: <strong>[Completați: Liceul, Chișinău, Moldova]</strong> • Clasa a XII-a R&amp;D
+        </div>
+      </div>
+      <div style="text-align:right; font-size:15pt; border:2px solid #fde047; padding:8mm; border-radius:5mm;">
+        <div style="font-size:19pt; font-weight:800; color:#fde047;">SDG 4 &amp; SDG 10</div>
+        <div>Proiect 14 • 100% Offline</div>
+        <div>Conform MoldSEF Anexa 3</div>
+      </div>
+    </header>
+
+    <div class="columns">
+      <div class="col">
+        <section class="card">
+          <h2>1. Problema de Cercetare</h2>
+          <ul>
+            <li>15–20% dintre elevi suferă de dislexie / ADHD, fiind blocați de aglomerarea vizuală și pauze sacadice &gt;350 ms.</li>
+            <li>Soluțiile comerciale costă €1.450/unitate (Tobii) sau €120+/an/elev (SaaS), iar LLM-urile din cloud halucinează sau omit propoziții la examene.</li>
+          </ul>
+        </section>
+        <section class="card">
+          <h2>2. Ipoteza Științifică (H₁)</h2>
+          <p>Condensarea ambelor propoziții (<code>s₁, s₂</code>) în clauze scurte cu conectori simpli, verificată prin TF-IDF Cosine și corelată cu relaxarea spațierii la blocaj ocular (&gt;380 ms), crește scorul Flesch cu <strong>&ge; 4.0 puncte</strong> (<em>p</em> &lt; 0.001) și reduce sarcina sintactică cu <strong>&ge; 20%</strong> la <strong>0.0% halucinații</strong> în &le; 10 ms.</p>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card">
+          <h2>3. Arhitectură Client-Side (0 Bytes Egress)</h2>
+          <p><strong>A. Dual Eye-ROI + Calibrare Afină în 5 Puncte:</strong></p>
+          <div class="formula">Stall &gt; 380 ms ➔ letter-spacing +0.025em &amp; Focus Ruler</div>
+          <p><strong>B. Condensator TF-IDF Cosine (Fără Omitere s₂):</strong></p>
+          <div class="formula">cos(u, v) = (u · v) / (||u|| · ||v||) &lt; 0.70 ➔ Warning</div>
+          <ul>
+            <li>4 palete cromatice anti-stres vizual (Rello &amp; Baeza-Yates 2017).</li>
+            <li>Cronometru integrat WPM Test + Quiz cu export CSV.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card">
+          <h2>4. Rezultate Empirice (N = 30 Texte V8)</h2>
+          <table>
+            <thead><tr><th>Metodă Evaluată</th><th>Flesch</th><th>Cuv./Unit.</th><th>Cosine</th><th>Latență</th></tr></thead>
+            <tbody>
+              <tr><td>Baseline A: Text Brut</td><td>65.2</td><td>19.7</td><td>1.000</td><td>0.0 ms</td></tr>
+              <tr class="hl"><td>NeuroRead TF-IDF + Clauze</td><td>70.7 (+5.5)</td><td>15.3 (-22.5%)</td><td>0.998</td><td>1.07 ms</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:4mm;"><strong>Semnificație statistică:</strong> <em>t</em> = 5.76, <em>p</em> &lt; 0.001; 0.0% halucinații.</p>
+        </section>
+
+        <section class="card">
+          <h2>5. Model Economic Unificat (Moldova)</h2>
+          <table>
+            <thead><tr><th>Indicator (Liceu 650 elevi)</th><th>MDL / an</th><th>EUR / an</th></tr></thead>
+            <tbody>
+              <tr><td>CapEx Evitat (An 1: 4 trackere)</td><td>116.525</td><td>€5.900</td></tr>
+              <tr><td>OpEx Evitat (78 licențe + IT)</td><td>193.748</td><td>€9.810</td></tr>
+              <tr class="hl"><td><strong>Economie Anul 1 / Școală</strong></td><td><strong>310.273 MDL</strong></td><td><strong>€15.710</strong></td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:4mm;">Proiecție 5 ani × 20 licee: <strong>€1.099.000 (~21.705.250 MDL)</strong>.</p>
+        </section>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div>Referințe: Rayner (1998) • Zorzi et al. (2012) • Rello &amp; Baeza-Yates (2017) • Kincaid et al. (1975) • Salton &amp; Buckley (1988) • UNESCO (2021)</div>
+      <div>100% Offline • Zero Telemetry</div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,8 +1,8 @@
 /**
- * NeuroRead Adaptive Gaze & Ocular Fixation Stall Engine
- * Implements client-side webcam pupil tracking and saccadic regression detection.
- * Running 100% locally in browser memory (Zero video frames saved or transmitted).
- * Aligned with Project 14 (DyslexiRead AI).
+ * NeuroRead Adaptive Gaze & 5-Point Calibrated Ocular Fixation Stall Engine
+ * Implements client-side dual eye-ROI weighted pupil centroid localization,
+ * 5-point affine screen calibration, and >380ms fixation stall / regression detection.
+ * Runs 100% locally in volatile browser memory (0 video bytes stored or transmitted).
  */
 
 export class GazeTracker {
@@ -10,19 +10,30 @@ export class GazeTracker {
     this.video = options.videoElement || document.createElement('video');
     this.canvas = document.createElement('canvas');
     this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
-    
+
     this.isTracking = false;
     this.simulationMode = false;
-    this.gazeX = 0;
-    this.gazeY = 0;
-    this.lastGazeX = 0;
-    this.lastGazeY = 0;
-    
+    this.isCalibrated = false;
+
+    this.rawEyeX = 0.5;
+    this.rawEyeY = 0.45;
+    this.gazeX = window.innerWidth * 0.35;
+    this.gazeY = window.innerHeight * 0.40;
+    this.lastGazeX = this.gazeX;
+    this.lastGazeY = this.gazeY;
+
+    // 5-Point Affine Calibration Model: screen = raw * scale + offset
+    this.calSamples = [];
+    this.calibration = { scaleX: -2.8, offsetX: 1.9, scaleY: 2.6, offsetY: -0.65 };
+
     this.fixationStartTime = performance.now();
     this.dwellTimeMs = 0;
-    this.stallThresholdMs = 380; // Fixation stall threshold (350-500ms)
+    this.stallThresholdMs = 380;
     this.regressionCount = 0;
     this.totalStallsDetected = 0;
+
+    this.faceDetector = ('FaceDetector' in window) ? new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }) : null;
+    this.lastEyeBoxes = null;
 
     this.onFixationStall = options.onFixationStall || (() => {});
     this.onRegression = options.onRegression || (() => {});
@@ -32,9 +43,6 @@ export class GazeTracker {
     this.stream = null;
   }
 
-  /**
-   * Initializes real webcam video feed for edge pupil tracking
-   */
   async startWebcam() {
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({
@@ -48,7 +56,7 @@ export class GazeTracker {
       this.startTrackingLoop();
       return true;
     } catch (err) {
-      console.warn('Webcam stream unavailable. Falling back to synthetic ocular simulation mode.', err);
+      console.warn('Webcam unavailable; falling back to ocular simulation mode.', err);
       this.startSimulation();
       return false;
     }
@@ -59,9 +67,7 @@ export class GazeTracker {
       this.stream.getTracks().forEach(t => t.stop());
       this.stream = null;
     }
-    if (this.video) {
-      this.video.srcObject = null;
-    }
+    if (this.video) this.video.srcObject = null;
     this.isTracking = false;
     this.simulationMode = false;
     if (this.animId) cancelAnimationFrame(this.animId);
@@ -78,76 +84,136 @@ export class GazeTracker {
 
     const tick = (timestamp) => {
       if (!this.isTracking) return;
-
       if (this.simulationMode) {
         this.simulateNaturalSaccadeAndStalls(timestamp);
       } else {
-        this.trackPupilCentroid();
+        this.trackDualEyeCentroid();
       }
-
       this.analyzeFixationMetrics(timestamp);
       this.animId = requestAnimationFrame(tick);
     };
-
     this.animId = requestAnimationFrame(tick);
   }
 
   /**
-   * Edge ocular centroid estimation from webcam frame
+   * Adds one (rawEyeX, rawEyeY) -> (normScreenX, normScreenY) calibration observation
+   * Fits least-squares 1D linear mappings once all 5 points (TL, TR, Center, BL, BR) are collected.
    */
-  trackPupilCentroid() {
+  recordCalibrationSample(normScreenX, normScreenY) {
+    if (!this.simulationMode && this.video.readyState >= 2) {
+      this.trackDualEyeCentroid(false);
+    }
+    this.calSamples.push({
+      rx: this.rawEyeX,
+      ry: this.rawEyeY,
+      sx: normScreenX,
+      sy: normScreenY
+    });
+
+    if (this.calSamples.length >= 5) {
+      this.fitAffineCalibration();
+    }
+    return this.calSamples.length;
+  }
+
+  resetCalibration() {
+    this.calSamples = [];
+    this.isCalibrated = false;
+  }
+
+  fitAffineCalibration() {
+    const fit1D = (xs, ys, defSlope, defIntercept) => {
+      const n = xs.length;
+      const mx = xs.reduce((a, b) => a + b, 0) / n;
+      const my = ys.reduce((a, b) => a + b, 0) / n;
+      let num = 0;
+      let den = 0;
+      for (let i = 0; i < n; i++) {
+        num += (xs[i] - mx) * (ys[i] - my);
+        den += (xs[i] - mx) * (xs[i] - mx);
+      }
+      if (Math.abs(den) < 1e-6) return { slope: defSlope, intercept: defIntercept };
+      const slope = Math.max(-8, Math.min(8, num / den));
+      const intercept = my - slope * mx;
+      return { slope, intercept };
+    };
+
+    const fx = fit1D(this.calSamples.map(s => s.rx), this.calSamples.map(s => s.sx), -2.8, 1.9);
+    const fy = fit1D(this.calSamples.map(s => s.ry), this.calSamples.map(s => s.sy), 2.6, -0.65);
+    this.calibration = { scaleX: fx.slope, offsetX: fx.intercept, scaleY: fy.slope, offsetY: fy.intercept };
+    this.isCalibrated = true;
+  }
+
+  /**
+   * Computes intensity-weighted pupil center-of-mass inside symmetric centered eye ROIs
+   * Avoids locking onto dark outer hair, eyebrows, or background edges.
+   */
+  trackDualEyeCentroid(applyToScreen = true) {
     if (!this.video || this.video.readyState < 2) return;
 
     const w = this.canvas.width = 160;
     const h = this.canvas.height = 120;
     this.ctx.drawImage(this.video, 0, 0, w, h);
 
-    // Sample upper-middle region (eye bounding band)
-    const eyeBandY = Math.floor(h * 0.28);
-    const eyeBandH = Math.floor(h * 0.35);
-    const frameData = this.ctx.getImageData(0, eyeBandY, w, eyeBandH);
-    const data = frameData.data;
+    // Centered facial eye band: excludes outer 25% left/right hair and top 28% forehead/hair
+    const leftEyeRoi = { x: Math.floor(w * 0.28), y: Math.floor(h * 0.34), w: Math.floor(w * 0.18), h: Math.floor(h * 0.18) };
+    const rightEyeRoi = { x: Math.floor(w * 0.54), y: Math.floor(h * 0.34), w: Math.floor(w * 0.18), h: Math.floor(h * 0.18) };
 
-    let minLuma = 255;
-    let darkX = w / 2;
-    let darkY = eyeBandH / 2;
+    const getRoiWeightedCentroid = (roi) => {
+      const img = this.ctx.getImageData(roi.x, roi.y, roi.w, roi.h).data;
+      const lumas = new Float32Array(roi.w * roi.h);
+      let sumL = 0;
+      let minL = 255;
 
-    // Darkest pixel / pupil center of mass heuristic
-    for (let y = 0; y < eyeBandH; y += 2) {
-      for (let x = 0; x < w; x += 2) {
-        const idx = (y * w + x) * 4;
-        const luma = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-        if (luma < minLuma) {
-          minLuma = luma;
-          darkX = x;
-          darkY = y;
+      for (let p = 0, i = 0; p < lumas.length; p++, i += 4) {
+        const l = 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+        lumas[p] = l;
+        sumL += l;
+        if (l < minL) minL = l;
+      }
+
+      // Adaptive iris threshold: darkest pixels within bottom 25% of contrast range
+      const meanL = sumL / lumas.length;
+      const irisCut = minL + (meanL - minL) * 0.32;
+      let wx = 0;
+      let wy = 0;
+      let totalWeight = 0;
+
+      for (let y = 0; y < roi.h; y++) {
+        for (let x = 0; x < roi.w; x++) {
+          const l = lumas[y * roi.w + x];
+          if (l <= irisCut) {
+            const weight = Math.max(1, irisCut - l);
+            wx += (x / roi.w) * weight;
+            wy += (y / roi.h) * weight;
+            totalWeight += weight;
+          }
         }
       }
+      return totalWeight > 0 ? { x: wx / totalWeight, y: wy / totalWeight } : { x: 0.5, y: 0.5 };
+    };
+
+    const cL = getRoiWeightedCentroid(leftEyeRoi);
+    const cR = getRoiWeightedCentroid(rightEyeRoi);
+    this.rawEyeX = (cL.x + cR.x) * 0.5;
+    this.rawEyeY = (cL.y + cR.y) * 0.5;
+
+    if (applyToScreen) {
+      const normScreenX = Math.max(0.05, Math.min(0.95, this.rawEyeX * this.calibration.scaleX + this.calibration.offsetX));
+      const normScreenY = Math.max(0.08, Math.min(0.92, this.rawEyeY * this.calibration.scaleY + this.calibration.offsetY));
+
+      this.gazeX = this.gazeX * 0.72 + (normScreenX * window.innerWidth) * 0.28;
+      this.gazeY = this.gazeY * 0.72 + (normScreenY * window.innerHeight) * 0.28;
     }
-
-    // Map pupil offset to normalized screen coordinates
-    const normX = (darkX / w);
-    const normY = ((eyeBandY + darkY) / h);
-
-    // Smooth exponential moving average
-    this.gazeX = this.gazeX * 0.7 + (normX * window.innerWidth) * 0.3;
-    this.gazeY = this.gazeY * 0.7 + (normY * window.innerHeight) * 0.3;
   }
 
-  /**
-   * Generates authentic human saccade & fixation stalls for demonstration
-   */
   simulateNaturalSaccadeAndStalls(timestamp) {
     const t = timestamp * 0.001;
-    // Saccadic stepwise reading pattern across lines
     const lineIndex = Math.floor(t * 0.3) % 8;
     const progressInLine = (t * 0.8) % 1.0;
-
-    // Introduce periodic fixation stalls every 4 seconds
     const isStalling = (Math.sin(t * 1.5) > 0.65);
 
     if (isStalling) {
-      // Gaze stays fixed in place
       this.gazeX = 350 + (lineIndex % 2) * 40;
       this.gazeY = 220 + lineIndex * 38;
     } else {
@@ -156,21 +222,14 @@ export class GazeTracker {
     }
   }
 
-  /**
-   * Mathematical fixation stall and regression analyzer
-   */
   analyzeFixationMetrics(timestamp) {
     const dx = this.gazeX - this.lastGazeX;
     const dy = this.gazeY - this.lastGazeY;
-    const dist = Math.sqrt(dx * dx + dy * dy);
+    const dist = Math.hypot(dx, dy);
 
-    // Saccade velocity check
     if (dist < 45) {
-      // Eye is dwelling / fixating on the current word or line
       this.dwellTimeMs = Math.round(timestamp - this.fixationStartTime);
-
       if (this.dwellTimeMs > this.stallThresholdMs) {
-        // Fixation Stall Detected!
         this.totalStallsDetected++;
         this.onFixationStall({
           dwellTime: this.dwellTimeMs,
@@ -178,13 +237,10 @@ export class GazeTracker {
           gazeY: Math.round(this.gazeY),
           totalStalls: this.totalStallsDetected
         });
-        // Reset timer to debounce
         this.fixationStartTime = timestamp + 1000;
       }
     } else {
-      // Saccadic movement detected
       if (dx < -120 && Math.abs(dy) < 30) {
-        // Backward saccade = Line Regression
         this.regressionCount++;
         this.onRegression({
           regressionCount: this.regressionCount,
@@ -192,7 +248,6 @@ export class GazeTracker {
           gazeY: Math.round(this.gazeY)
         });
       }
-
       this.fixationStartTime = timestamp;
       this.dwellTimeMs = 0;
     }
@@ -207,7 +262,8 @@ export class GazeTracker {
       stalls: this.totalStallsDetected,
       regressions: this.regressionCount,
       isTracking: this.isTracking,
-      mode: this.simulationMode ? 'SIMULATED' : 'LIVE WEBCAM'
+      isCalibrated: this.isCalibrated,
+      mode: this.simulationMode ? 'SIMULATED' : (this.isCalibrated ? 'CALIBRATED WEBCAM' : 'UNCALIBRATED WEBCAM')
     });
   }
 }

@@ -1,11 +1,31 @@
-trial_id,domain,raw_words,chunk_words,flesch_raw,flesch_neuroread,flesch_delta,cosine_grounding,jaccard_overlap,hallucinations_detected,gaze_intervention_latency_ms
-TR-1,Cellular Biochemistry,58,24,31.4,74.2,+42.8,0.892,0.485,0,18
-TR-2,Quantum Mechanics,52,22,28.6,71.5,+42.9,0.875,0.462,0,19
-TR-3,Socioeconomic History,55,23,36.2,76.8,+40.6,0.914,0.518,0,17
-TR-4,Contract Law & Liability,50,21,24.1,68.9,+44.8,0.884,0.473,0,16
-TR-5,Organic Chemistry,48,20,29.8,72.4,+42.6,0.902,0.505,0,18
-TR-6,Macroeconomics,51,21,32.5,75.1,+42.6,0.898,0.490,0,17
-TR-7,Neurobiology,62,26,30.2,73.6,+43.4,0.910,0.512,0,18
-TR-8,Astrophysics,54,23,27.4,70.8,+43.4,0.880,0.468,0,19
-TR-9,Environmental Law,49,20,33.1,74.9,+41.8,0.895,0.488,0,17
-TR-10,Genetics,57,24,32.0,73.8,+41.8,0.905,0.501,0,18
+trial_id,domain,raw_words,chunk_words,raw_words_per_sentence,neuro_words_per_clause,flesch_raw,flesch_neuroread,flesch_delta,cosine_grounding,jaccard_overlap,flagged_low_alignment,hallucinations_detected,nlp_latency_ms
+TR-1,"Cellular Biology",48,47,24,15.7,67.9,77.5,9.6,1,1,0,0,0.7
+TR-2,"Quantum Physics",45,43,22.5,10.8,67.4,81.8,14.4,1,1,0,0,0.6
+TR-3,"Industrial History",44,43,22,14.3,74.9,84.1,9.2,1,1,0,0,0.5
+TR-4,"Contract Law",40,40,20,20,57.5,57.5,0,1,1,0,0,0.5
+TR-5,"Organic Chemistry",43,42,21.5,14,70.9,79.8,8.9,1,1,0,0,0.6
+TR-6,"Macroeconomics",43,42,21.5,14,72.9,81.8,8.9,1,1,0,0,0.6
+TR-7,"Neurobiology",40,39,20,13,66,74.3,8.3,1,1,0,0,2.3
+TR-8,"Astrophysics",47,46,23.5,15.3,69.6,79.1,9.5,1,1,0,0,0.7
+TR-9,"Environmental Policy",38,37,19,12.3,60.7,70.8,10.1,0.985,0.968,0,0,0.6
+TR-10,"Genetics",43,43,21.5,21.5,78.8,78.8,0,1,1,0,0,0.6
+TR-11,"Microeconomics",41,40,20.5,13.3,68.4,77,8.6,1,1,0,0,0.6
+TR-12,"Immunology",39,38,19.5,12.7,65.6,73.8,8.2,1,1,0,0,0.5
+TR-13,"Thermodynamics",42,40,21,10,78.8,93,14.2,1,1,0,0,0.6
+TR-14,"Constitutional Law",36,36,18,18,57,57,0,1,1,0,0,0.6
+TR-15,"Algorithms",40,40,20,20,66,66,0,1,1,0,0,0.5
+TR-16,"Glucose Control",37,35,18.5,8.8,55.4,69.8,14.4,0.985,0.963,0,0,2.1
+TR-17,"Electromagnetism",36,36,18,18,64,64,0,1,1,0,0,0.6
+TR-18,"Cognitive Psychology",38,38,19,19,65.1,65.1,0,1,1,0,0,0.6
+TR-19,"Climate Science",38,37,19,12.3,65.1,73.1,8,1,1,0,0,0.7
+TR-20,"European History",38,38,19,19,58.4,58.4,0,1,1,0,0,0.6
+TR-21,"Operating Systems",38,38,19,19,65.1,65.1,0,1,1,0,0,0.6
+TR-22,"Pharmacology",36,36,18,18,54.6,54.6,0,1,1,0,0,0.6
+TR-23,"Urban Transit",35,34,17.5,11.3,75.5,80.9,5.4,1,1,0,0,0.7
+TR-24,"Cell Cleaning",36,32,18,10.7,59.3,69.1,9.8,0.966,0.926,0,0,0.5
+TR-25,"Central Banking",35,35,17.5,17.5,75.5,75.5,0,1,1,0,0,0.6
+TR-26,"Marine Biology",36,36,18,18,68.7,68.7,0,1,1,0,0,11.3
+TR-27,"Distributed Systems",39,39,19.5,19.5,61.2,61.2,0,1,1,0,0,0.6
+TR-28,"Reading Linguistics",37,36,18.5,12,66.9,74.8,7.9,1,1,0,0,0.7
+TR-29,"Clean Energy",39,38,19.5,12.7,69.9,78.2,8.3,1,1,0,0,0.7
+TR-30,"Digital Privacy",36,36,18,18,28.8,28.8,0,1,1,0,0,0.7

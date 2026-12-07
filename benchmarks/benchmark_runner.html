@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NeuroRead — Reproducible ES6 Benchmark Runner (N=30)</title>
+</head>
+<body style="font-family: monospace; background:#111827; color:#E5E7EB; padding:20px;">
+  <h2>NeuroRead Automated Benchmark Output (N=30 Passages)</h2>
+  <pre id="summary-out"></pre>
+  <pre id="csv-out"></pre>
+  <script type="module">
+    import { runFullBenchmark } from './run_benchmarks.js';
+    const out = runFullBenchmark();
+    document.getElementById('summary-out').textContent = JSON.stringify(out.summary, null, 2);
+    document.getElementById('csv-out').textContent = out.csv;
+    window.__BENCH_OUT__ = out;
+  </script>
+</body>
+</html>

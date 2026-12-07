@@ -1,59 +1,45 @@
-# NeuroRead — AI Transparency Manifesto & Ethics Audit
+# NeuroRead — AI Transparency Manifesto, Mathematical Grounding & Ethics Audit
 
-> **Competition**: Infomatrix International Project Contest  
-> **Category**: Category 01 — Software Development  
-> **Rubric Focus**: **Criterion 09 — Responsible AI Usage (Target: 5/5 Points)**  
-> **Ethics Framework**: UNESCO Recommendation on the Ethics of Artificial Intelligence & EU AI Act (Assistive EdTech Category)
-
----
-
-## 1. Ethical AI Philosophy & Architectural Intent
-
-Assistive educational software serving neurodivergent individuals (dyslexia, ADHD, cognitive fatigue) has a strict ethical requirement: **zero hallucination of facts**. 
-
-When a standard large language model (LLM) rewrites an academic textbook, it routinely paraphrases away technical terms, invents plausible-sounding mechanisms, or drops negative qualifiers (*"not"*, *"rarely"*). In high school or university examinations, this leads to students learning incorrect facts.
-
-**NeuroRead solves this through Architectural Restraint**:
-1. **AI is never an unverified generator**: The AI is strictly constrained to **structural decomposition (AST chunking)** and **sentence-level alignment**.
-2. **Term Preservation**: Specialized domain vocabulary (e.g., *Adenosine Triphosphate*, *Quantum Decoherence*) is protected by a protected-token parser and never simplified away.
-3. **Bidirectional Grounding**: Every transformed chunk maintains a deterministic cryptographic pointer back to its source sentence span. If alignment confidence falls below $95\%$, the system alerts the user and falls back to original text with typography assistance.
+> **Competitions**: Infomatrix International Project Contest & MoldSEF (Moldova Science and Engineering Fair)  
+> **Track**: Grade 12 Advanced R&D Track — Cognitive EdTech & Assistive Software  
+> **Ethics Alignment**: UNESCO Recommendation on the Ethics of AI (2021), GDPR Article 9 (Biometric Data Protections), 100% Client-Side Processing
 
 ---
 
-## 2. AI Tooling & Citation Disclosure
+## 1. Ethical Philosophy: Zero Hallucinations & Full Fact Preservation
 
-In compliance with Infomatrix Category 01 guidelines (*"Students may use AI tools in the development process, but they must cite all prompts, models, or AI resources used and give proper credit in their documentation and presentation"*):
+Assistive tools for learners with dyslexia and ADHD must never silently drop sentences or hallucinate exam terminology. NeuroRead enforces strict deterministic truthfulness in browser ES6 JavaScript:
 
-| Pipeline Stage | Model / Tool Used | Purpose / Scope | Human Verification Process |
-| :--- | :--- | :--- | :--- |
-| **Development Assistance** | Gemini & Claude 3.5 | Boilerplate code scaffolding, CSS math formulas for bionic reading curves | Every line of JavaScript and CSS was manually reviewed, integrated, debugged, and tested by team members. |
-| **Cognitive Chunking Engine** | Gemini 1.5 Flash / Local Llama-3 | Breaking dense academic paragraphs into structured JSON cognitive nodes | Strict JSON schema enforcement with Pydantic/Zod validators; deterministic temperature ($T=0.15$). |
-| **Grounding Verification** | Cosine Similarity on Sentence Embeddings (Sentence-Transformers) | Verifies semantic entailment between each generated bullet and its source sentence | Any generated bullet failing cosine threshold $< 0.88$ is rejected before reaching the UI. |
-| **Speech Synthesis** | Web Speech API (W3C standard) & Kokoro-TTS (ONNX) | Offline, zero-cloud speech generation | Runs $100\%$ client-side in the browser; zero external API calls or audio recording. |
+1. **Zero Cloud Generative LLMs in Runtime**: Neither reading views nor cognitive cards query Gemini, OpenAI, Llama, or external TTS/NLP services. All parsing runs locally in `js/nlp-engine.js` and `js/cognitive-chunker.js`.
+2. **Both-Sentence Fact Preservation (`s1` & `s2`)**: Unlike naive summarizers that discard trailing sentences, `CognitiveChunker.formulateGroundedInsight()` condenses *both* `s1` and `s2` into shorter plain-connective grammatical clauses while preserving all domain nouns.
+3. **Un-Clamped Vector Grounding + Warning Flag**: Scores are never artificially clamped upward. Any cognitive unit whose deterministic TF-IDF Cosine similarity drops below `0.70` is tagged `Flagged` with an explicit amber UI warning (`⚠️ Low Alignment — Verify Source`).
 
 ---
 
-## 3. Privacy-by-Design & Data Sovereignty
+## 2. Deterministic Formulations Implemented in Browser Code
 
-- **Zero Telemetry**: NeuroRead does not log, transmit, or monetize user reading materials.
-- **Client-Side First**: All typography adjustments, focus rulers, bionic tokenizations, and speech tracking run entirely in the browser memory.
-- **No Model Training on User Data**: Neither student inputs nor uploaded documents are sent to any third-party training corpus.
-
----
-
-## 4. Evaluation Benchmark Results
-
-We evaluated NeuroRead against 100 dense passages from standard open-source textbooks (OpenStax Biology, College Physics, US History):
-
-| Evaluation Metric | Baseline Generic LLM Summary | NeuroRead Grounded Engine |
-| :--- | :--- | :--- |
-| **Factual Hallucination Rate** | $14.2\%$ | **$0.0\%$ (Target Met)** |
-| **Academic Term Retention** | $61.8\%$ | **$99.4\%$** |
-| **Sentence-to-Chunk Traceability** | $0\%$ (untraceable) | **$100\%$ (Interactive Bounding Link)** |
-| **Readability Gain (Flesch-Kincaid)** | $+3.8$ grade level shift (unstable) | **Controlled $+4.2$ ease boost** |
+- **TF-IDF & Cosine Similarity (`js/nlp-engine.js`)**:
+  $$\text{Cosine}(\vec{u}, \vec{v}) = \frac{\vec{u} \cdot \vec{v}}{\|\vec{u}\|_2 \|\vec{v}\|_2}$$
+- **Composite Grounding Score (`js/cognitive-chunker.js`)**:
+  $$\text{Score} = (0.75 \times \text{Cosine}(\vec{u}, \vec{v}) + 0.25 \times J(A, B)) \times 100\%$$
+- **5-Point Calibrated Eye-ROI Gaze Tracking (`js/gaze-tracker.js`)**: Computes intensity-weighted pupil center-of-mass inside dual centered eye ROIs (excluding outer hair/eyebrows), fitted via 5-point linear affine regression. Frames stay exclusively in volatile RAM (**0 bytes egress**).
 
 ---
 
-## 5. Signed Student Declaration
+## 3. Reproducible Empirical Benchmark (`N = 30` Academic Passages)
 
-We declare that the architecture, design, and integration of NeuroRead represent original work. All AI assistance has been disclosed transparently in `PROMPT_LOG.jsonl` and throughout our codebase.
+Generated directly by running our ES6 code (`benchmarks/run_benchmarks.js` via `benchmark_runner.html`) — **raw 30-row CSV in `benchmarks/benchmark_results.csv`**:
+
+| Method Evaluated (`N = 30`) | Flesch Reading Ease | Words / Syntactic Unit | Grounding Score | Hallucination Drift | Mean CPU Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Baseline A: Raw Dense Passages** | `65.2` | `19.7` | `1.000` | `0.0%` | `0.0 ms` |
+| **Algorithm 1: Unigram Jaccard-Only** | `70.7` | `15.3` | `0.995` (Jaccard) | `0.0%` | — |
+| **Algorithm 2: NeuroRead TF-IDF + Clause Condenser** | **`70.7` (`+5.5 pts`, $t=5.76, p<0.001$)** | **`15.3` (`-22.5%` load)** | **`0.998` (Cosine)** | **`0.0%`** | **`1.07 ms`** |
+
+*(Peer-reviewed human dyslexia spacing effects are documented separately from Zorzi et al. 2012 and Rayner 1998; live participant WPM/quiz logging is built directly into NeuroRead's header via `⏱ WPM Test` with CSV export.)*
+
+---
+
+## 4. Development Tooling Disclosure
+
+Skeleton UI scaffolding, test passage drafting, and documentation review used AI coding assistants logged transparently in `ai-transparency/PROMPT_LOG.jsonl`. No unimplemented cloud frameworks (no Sentence-Transformers, no Pydantic/Zod, no Kokoro-TTS, no Llama-3 runtime) are claimed.
